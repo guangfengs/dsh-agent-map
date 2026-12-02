@@ -48,12 +48,12 @@ It follows the app theme, including dark mode:
 ### Install
 
 ```sh
-dsh plugin --profile <profile> add dsh-agent-map
+dsh plugin --profile <profile> add github:guangfengs/dsh-agent-map
 ```
 
-Then restart the host (the Host half registers a session projection), open the
-right sidebar, press **+** and pick **Agent map**. On DSH Desktop the same tab
-appears under **Plugins** as a bundle you can switch on and off.
+Then restart the host — it registers a session projection — open the right
+sidebar, press **+** and pick **Agent map**. In DSH Desktop the package also
+shows up on the **Plugins** page as a bundle you can switch on and off.
 
 The tab is per session: each session keeps its own map, and the pane remembers
 whether it was open.
@@ -118,10 +118,10 @@ DeepSeek Harness 右侧边栏的一个标签页：把当前会话画成一张**�
 ### 安装
 
 ```sh
-dsh plugin --profile <profile> add dsh-agent-map
+dsh plugin --profile <profile> add github:guangfengs/dsh-agent-map
 ```
 
-重启宿主（Host 半边要注册一个会话投影），打开右侧边栏，点 **+** 选择「活动地图」。DSH 桌面版也可以在**插件**页面里把它打开或关闭。
+重启宿主（Host 半边要注册一个会话投影），打开右侧边栏，点 **+** 选择「活动地图」。DSH 桌面版的**插件**页面里也能看到这个 bundle，可以直接开关。
 
 标签页按会话独立：每个会话有自己的地图，面板会记住它是否展开过。
 
