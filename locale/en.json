@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Agent map",
+    "description": "A live map of the session beside the chat: stations, pulses in flight and a feed of what just happened.",
+    "detail": "docs/DETAIL.md"
+  }
+}

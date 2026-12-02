@@ -1,0 +1,57 @@
+{
+  "name": "dsh-agent-map",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "A live map of the session beside the chat: stations, pulses in flight, a flow graph and a feed of what just happened.",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "docs/*.md",
+    "docs/*.png",
+    "icon.svg",
+    "README.md",
+    "LICENSE"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-api-session-controller",
+        "@deepseek-ai/dsh-client-ui-sidebar-right",
+        "@deepseek-ai/dsh-client-locale"
+      ]
+    }
+  },
+  "license": "MIT",
+  "author": "guangfengs",
+  "homepage": "https://github.com/guangfengs/dsh-agent-map#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/guangfengs/dsh-agent-map.git"
+  },
+  "bugs": {
+    "url": "https://github.com/guangfengs/dsh-agent-map/issues"
+  },
+  "keywords": [
+    "dsh",
+    "dsh-bundle",
+    "dsh-plugin",
+    "deepseek-harness",
+    "visualization",
+    "observability",
+    "sidebar",
+    "session"
+  ]
+}

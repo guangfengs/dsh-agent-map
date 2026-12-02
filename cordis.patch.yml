@@ -1,0 +1,5 @@
+- insert:
+    - id: dsh-agent-map
+      name: dsh-agent-map
+      config:
+        rows: 120
