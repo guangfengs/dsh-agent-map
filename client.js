@@ -225,15 +225,16 @@ window.__ModuleLoader__.load({
 .am-turn{display:flex;align-items:center;gap:8px;margin:9px 0 3px;color:var(--am-cap);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase}
 .am-turn:first-child{margin-top:1px}
 .am-turn::after{content:'';flex:1;height:1px;background:var(--am-hair)}
+.am-line{display:block;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .am-row{display:grid;grid-template-columns:11px 1fr auto;align-items:baseline;gap:6px;padding:2px 5px;margin:0 -5px;border-radius:5px;line-height:1.55}
 .am-row:hover{background:var(--dsw-alias-interactive-bg-hover)}
 .am-glyph-s{font-size:9.5px;line-height:1.55;color:var(--am-cap);text-align:center;transition:color .2s ease}
 .am-row[data-state="running"] .am-glyph-s{color:var(--am-accent);animation:am-blink 1.5s ease-in-out infinite}
 .am-row[data-state="failed"] .am-glyph-s{color:var(--am-error)}
-.am-name-row{font-size:var(--dsw-font-xxs-12);color:var(--am-ink);white-space:nowrap}
+.am-name-row{font-size:var(--dsw-font-xxs-12);color:var(--am-ink)}
 .am-row[data-state="running"] .am-name-row{color:var(--am-accent)}
 .am-row[data-kind="note"] .am-name-row{color:var(--am-sub);font-size:var(--dsw-font-xxxs-11)}
-.am-hint{font-size:var(--dsw-font-xxxs-11);color:var(--am-cap);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-left:5px}
+.am-hint{font-size:var(--dsw-font-xxxs-11);color:var(--am-cap);margin-left:5px}
 .am-right{font-size:9.5px;font-variant-numeric:tabular-nums;color:var(--am-cap);white-space:nowrap;padding-left:6px}
 .am-row[data-state="failed"] .am-right{color:var(--am-error)}
 .am-empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;color:var(--am-cap);text-align:center;padding:26px}
@@ -243,7 +244,7 @@ window.__ModuleLoader__.load({
 .am-route-dot{fill:color-mix(in srgb, var(--am-ink) 34%, transparent)}
 .am-ripple{fill:none;stroke-width:1.4}
 .am-user-ring{fill:none;stroke:var(--am-accent);stroke-width:1.2}
-.am-flow{position:relative;display:block;overflow-y:auto;padding:22px 18px;flex:1;min-height:0;}
+.am-flow{position:relative;display:flex;flex-direction:column;justify-content:center;overflow-y:auto;padding:22px 18px;flex:1;min-height:0;}
 .am-flow-canvas{position:relative;width:100%;margin:0 auto}
 .am-flow::-webkit-scrollbar{display:none}
 .am-flow-wires{position:absolute;inset:0;pointer-events:none;overflow:visible}
@@ -1135,7 +1136,7 @@ window.__ModuleLoader__.load({
         title: row.a !== undefined ? String(row.a) : undefined,
       }, [
         h('span', { key: 'g', className: 'am-glyph-s' }, glyph),
-        h('span', { key: 'b', style: { minWidth: 0 } }, [
+        h('span', { key: 'b', className: 'am-line' }, [
           h('span', { key: 'n', className: 'am-name-row' }, labelOf(row, t)),
           row.a !== undefined && (row.k === 'call' || row.k === 'sub' || row.k === 'user')
             ? h('span', { key: 'h', className: 'am-hint' }, String(row.a))
