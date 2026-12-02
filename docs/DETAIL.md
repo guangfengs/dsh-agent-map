@@ -8,8 +8,8 @@ finish?*
 
 The panel has one look, **Pulse**: a luminous, breathing core with light arcs
 sweeping around it, tinted stations, and the session's route travelling around
-the ring. (The earlier Orbit / Lanes / Tiles designs were retired in 0.4.0; a
-copy of that build is kept in `backups/` if it is ever wanted back.)
+the ring. (Three earlier designs — Orbit, Lanes and Tiles — were retired in
+0.4.0; the released history still has them if you ever want one back.)
 
 It also follows the app theme, so dark mode looks like this:
 

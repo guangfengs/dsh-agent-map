@@ -448,32 +448,18 @@ window.__ModuleLoader__.load({
 
     // ------------------------------------------------------------------ parts
 
-    /** Skin switch control. */
+    /** Skin switch control. Hidden while only one look ships. */
     function SkinSwitch(props) {
       const { t, skin, onPick } = props
+      if (SKINS.length < 2) return null
       const glyph = (name) => {
         if (name === 'pulse') {
           return h('svg', { width: 12, height: 12, viewBox: '0 0 12 12', fill: 'none', stroke: 'currentColor', strokeWidth: 1.1, strokeLinecap: 'round' },
             h('circle', { cx: 6, cy: 6, r: 2 }),
             h('path', { d: 'M6 .9v1.6M6 9.5v1.6M.9 6h1.6M9.5 6h1.6' }))
         }
-        if (name === 'orbit') {
-          return h('svg', { width: 12, height: 12, viewBox: '0 0 12 12', fill: 'none', stroke: 'currentColor', strokeWidth: 1.1 },
-            h('circle', { cx: 6, cy: 6, r: 1.6 }),
-            h('circle', { cx: 6, cy: 1.7, r: 1, fill: 'currentColor', stroke: 'none' }),
-            h('circle', { cx: 6, cy: 10.3, r: 1, fill: 'currentColor', stroke: 'none' }),
-            h('circle', { cx: 1.7, cy: 6, r: 1, fill: 'currentColor', stroke: 'none' }),
-            h('circle', { cx: 10.3, cy: 6, r: 1, fill: 'currentColor', stroke: 'none' }))
-        }
-        if (name === 'lanes') {
-          return h('svg', { width: 12, height: 12, viewBox: '0 0 12 12', fill: 'none', stroke: 'currentColor', strokeWidth: 1.1, strokeLinecap: 'round' },
-            h('path', { d: 'M2 3h8M2 6h5.5M2 9h8' }))
-        }
         return h('svg', { width: 12, height: 12, viewBox: '0 0 12 12', fill: 'none', stroke: 'currentColor', strokeWidth: 1.1 },
-          h('rect', { x: 1.7, y: 1.7, width: 3.4, height: 3.4, rx: 1 }),
-          h('rect', { x: 6.9, y: 1.7, width: 3.4, height: 3.4, rx: 1 }),
-          h('rect', { x: 1.7, y: 6.9, width: 3.4, height: 3.4, rx: 1 }),
-          h('rect', { x: 6.9, y: 6.9, width: 3.4, height: 3.4, rx: 1 }))
+          h('circle', { cx: 6, cy: 6, r: 2 }))
       }
       return h('div', { className: 'am-skins', role: 'group', 'aria-label': t('skin.label') },
         SKINS.map((name) => h('button', {
