@@ -40,8 +40,10 @@ where each thing appears exactly once.
 ### 安装
 
 ```sh
-dsh plugin --profile <profile> add github:guangfengs/dsh-agent-map
+dsh plugin --profile <profile> add dsh-agent-map
 ```
+
+已发布到 npm（[`dsh-agent-map`](https://www.npmjs.com/package/dsh-agent-map)），上面这一行就够了；也可以加 `github:guangfengs/dsh-agent-map` 直接从本仓库安装同一个 bundle。
 
 重启宿主（Host 半边要注册一个会话投影），打开右侧边栏，点 **+** 选择「活动地图」。DSH 桌面版的**插件**页面里也能看到这个 bundle，可以直接开关。
 
@@ -109,8 +111,11 @@ and what did it just finish?*
 ### Install
 
 ```sh
-dsh plugin --profile <profile> add github:guangfengs/dsh-agent-map
+dsh plugin --profile <profile> add dsh-agent-map
 ```
+
+Published on npm as [`dsh-agent-map`](https://www.npmjs.com/package/dsh-agent-map);
+`github:guangfengs/dsh-agent-map` installs the same bundle straight from this repository.
 
 Then restart the host — it registers a session projection — open the right
 sidebar, press **+** and pick **Agent map**. In DSH Desktop the package also
