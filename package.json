@@ -1,6 +1,6 @@
 {
   "name": "dsh-agent-map",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "type": "module",
   "description": "A live map of the session beside the chat: stations, pulses in flight, a flow graph and a feed of what just happened.",
   "exports": {
