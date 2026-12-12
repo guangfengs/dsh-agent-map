@@ -1,8 +1,8 @@
 {
   "name": "dsh-agent-map",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "type": "module",
-  "description": "A live map of the session beside the chat: stations, pulses in flight, a flow graph and a feed of what just happened.",
+  "description": "A live map of the DeepSeek Harness session beside the chat: stations, pulses in flight, a flow graph and a feed of what just happened.",
   "exports": {
     ".": "./index.js",
     "./client": "./client.js",
@@ -16,10 +16,18 @@
     "locale/*.json",
     "docs/*.md",
     "docs/*.png",
+    "assets/*.png",
     "icon.svg",
     "README.md",
+    "CHANGELOG.md",
     "LICENSE"
   ],
+  "scripts": {
+    "test": "node --test test/fold.test.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
   "dsh": {
     "bundle": {
       "patch": "./cordis.patch.yml"
@@ -49,9 +57,13 @@
     "dsh-bundle",
     "dsh-plugin",
     "deepseek-harness",
-    "visualization",
+    "deepseek",
+    "agent",
     "observability",
+    "visualization",
     "sidebar",
-    "session"
+    "session",
+    "map",
+    "flow"
   ]
 }

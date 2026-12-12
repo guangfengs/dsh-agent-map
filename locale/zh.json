@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "活动地图",
-    "description": "在对话旁边实时画出 Agent 在做什么：站点、飞行中的脉冲和刚发生的事。",
+    "description": "在对话旁边实时画出 Agent 在做什么：九个站点、飞行中的脉冲、流程图和事件流。一眼看清这一轮在忙什么、卡在哪、花了多少 token。",
     "detail": "docs/DETAIL.md"
   }
 }

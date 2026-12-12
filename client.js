@@ -22,13 +22,15 @@ window.__ModuleLoader__.load({
     const ID = 'dsh-agent-map'
     const KIND = 'agent-map'
     const MAP_KEY = 'agentMap'
-    const SKIN_KEY = 'dsh-agent-map.skin'
     const FEED_LIMIT = 44
     const PULSE_MS = 800
     const GLOW_MS = 3200
+    const TICK_MS = 500
 
     const STATIONS = ['you', 'files', 'shell', 'web', 'agents', 'skills', 'memory', 'tools', 'hooks']
-    const SKINS = ['pulse']
+
+    /** Rows that are not tool calls still belong to a station. */
+    const ROW_STATION = { hook: 'hooks', cmd: 'skills', sub: 'agents' }
 
     /** Station glyphs, drawn on a 24-unit box around the node centre. */
     const ICONS = {
@@ -74,13 +76,14 @@ window.__ModuleLoader__.load({
         'row.model': '模型',
         'row.you': '你',
         'row.compact': '压缩上下文',
-        'row.job': '后台任务',
+        'row.hook': '钩子',
         'row.cmd': '命令',
         'row.tool': '工具',
-        'skin.pulse': '光脉',
+        tokens: '累计 token',
+        'crash.title': '活动地图渲染失败',
+        'crash.hint': '请把控制台里的报错反馈给作者。',
         'page.map': '地图',
         'page.flow': '流程',
-        'skin.label': '外观',
         'stations.you': '你',
         'stations.files': '文件',
         'stations.shell': '终端',
@@ -106,13 +109,14 @@ window.__ModuleLoader__.load({
         'row.model': 'model',
         'row.you': 'you',
         'row.compact': 'compact context',
-        'row.job': 'background job',
+        'row.hook': 'hook',
         'row.cmd': 'command',
         'row.tool': 'tool',
-        'skin.pulse': 'Pulse',
+        tokens: 'tokens used',
+        'crash.title': 'Agent map failed to render',
+        'crash.hint': 'Please report the console error to the author.',
         'page.map': 'Map',
         'page.flow': 'Flow',
-        'skin.label': 'Appearance',
         'stations.you': 'you',
         'stations.files': 'files',
         'stations.shell': 'shell',
@@ -140,56 +144,24 @@ window.__ModuleLoader__.load({
 .am-page{display:inline-flex;align-items:center;justify-content:center;width:24px;height:20px;padding:0;border:0;border-radius:5px;background:transparent;color:var(--am-cap);cursor:pointer}
 .am-page:hover{color:var(--am-sub)}
 .am-page[data-on="true"]{color:var(--am-accent);background:color-mix(in srgb, var(--am-accent) 10%, transparent)}
-.am-skins{display:inline-flex;gap:0;padding:2px;border-radius:999px;border:1px solid var(--am-hair);background:color-mix(in srgb, var(--dsw-alias-label-primary) 2.5%, transparent)}
-.am-skin{appearance:none;border:0;background:transparent;color:var(--am-cap);width:21px;height:21px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:color .15s ease,background .15s ease}
-.am-skin:hover{color:var(--am-ink);background:var(--dsw-alias-interactive-bg-hover)}
-.am-skin[data-on="true"]{color:var(--am-accent);background:color-mix(in srgb, var(--am-accent) 11%, transparent)}
-.am-toggle{appearance:none;border:0;background:transparent;color:var(--am-cap);width:21px;height:21px;border-radius:999px;cursor:pointer;font-size:9px;line-height:1}
+.am-toggle{appearance:none;border:0;background:transparent;color:var(--am-cap);width:21px;height:21px;border-radius:999px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
 .am-toggle:hover{color:var(--am-ink);background:var(--dsw-alias-interactive-bg-hover)}
 .am-stage{position:relative;margin:0 auto 6px;padding:0 2px;width:100%;max-width:620px;box-sizing:border-box;flex:none}
 .am-svg{display:block;width:100%;height:auto;overflow:visible}
-.am-contour{fill:none;stroke:var(--am-track);stroke-width:.7;opacity:.5;stroke-dasharray:2 5}
-.am-spoke{stroke:var(--am-track);stroke-linecap:round}
-.am-spoke[data-lit="true"]{stroke:color-mix(in srgb, var(--am-accent) 55%, var(--am-track))}
 .am-pulse{fill:var(--am-accent)}
 .am-pulse[data-error="true"]{fill:var(--am-error)}
-.am-return{fill:none;stroke:var(--am-accent);stroke-width:1.1;opacity:.45}
-.am-node-disc{fill:var(--dsw-alias-bg-base);stroke:var(--am-track);stroke-width:1.1}
-.am-node-ring{fill:none;stroke:var(--am-accent);stroke-width:1.3}
-.am-halo{fill:color-mix(in srgb, var(--am-accent) 16%, transparent)}
-.am-halo[data-error="true"]{fill:color-mix(in srgb, var(--am-error) 16%, transparent)}
-.am-beat{fill:none;stroke:var(--am-accent);stroke-width:1.3}
-.am-beat[data-error="true"]{stroke:var(--am-error)}
-.am-hand{stroke:var(--am-accent);opacity:.9;stroke-linecap:round}
-.am-glyph{fill:none;stroke:var(--am-cap);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;transition:stroke .25s ease}
-.am-glyph[data-lit="true"]{stroke:var(--am-accent)}
-.am-glyph[data-error="true"]{stroke:var(--am-error)}
-.am-name{font-size:13.5px;letter-spacing:.01em;fill:var(--am-cap);paint-order:stroke;stroke:var(--am-ground);stroke-width:4;stroke-linejoin:round;transition:fill .25s ease}
-.am-name[data-lit="true"]{fill:var(--am-ink)}
-.am-name[data-error="true"]{fill:var(--am-error)}
-.am-count{font-size:11px;font-variant-numeric:tabular-nums;fill:var(--am-cap);paint-order:stroke;stroke:var(--am-ground);stroke-width:4}
-.am-count[data-lit="true"]{fill:color-mix(in srgb, var(--am-accent) 80%, var(--am-ink))}
-.am-count[data-error="true"]{fill:var(--am-error)}
 .am-corner{fill:var(--dsw-alias-bg-base);stroke:var(--am-accent);stroke-width:1}
 .am-corner-label{font-size:10.5px;fill:var(--am-accent);paint-order:stroke;stroke:var(--am-ground);stroke-width:3.5}
 .am-corner-fault{fill:var(--am-error)}
 .am-corner-fault-label{font-size:10px;font-weight:700;fill:var(--dsw-alias-bg-base)}
-.am-core-disc{fill:color-mix(in srgb, var(--am-accent) 4%, var(--dsw-alias-bg-base));stroke:var(--am-track);stroke-width:1.1}
-.am-core-track{fill:none;stroke:var(--am-hair);stroke-width:2.6}
-.am-core-arc{fill:none;stroke:var(--am-accent);stroke-width:2.6;stroke-linecap:round;transition:stroke .3s ease}
-.am-core-arc[data-level="warn"]{stroke:var(--dsw-alias-state-warn-primary)}
-.am-core-arc[data-level="hot"]{stroke:var(--am-error)}
-.am-core-glow{fill:none;stroke:var(--am-accent);stroke-width:7;opacity:.10;stroke-linecap:round}
-.am-core-ring{fill:none;stroke:var(--am-accent);stroke-width:1;stroke-dasharray:1.2 6;opacity:.3;animation:am-spin 18s linear infinite;transform-box:fill-box;transform-origin:center}
-.am-core-value{font-size:23px;font-weight:600;font-variant-numeric:tabular-nums;fill:var(--am-ink);letter-spacing:-.02em}
-.am-core-unit{font-size:10px;letter-spacing:.16em;text-transform:uppercase;fill:var(--am-cap);paint-order:stroke;stroke:var(--am-ground);stroke-width:3}
 .am-ps-field{fill:color-mix(in srgb, var(--am-accent) 3%, transparent)}
 .am-ps-orbit{fill:none;stroke:var(--am-hair);stroke-width:1}
 .am-ps-orbit-in{stroke-dasharray:1.5 6;opacity:.8}
 .am-ps-trail{fill:none;stroke:color-mix(in srgb, var(--am-ink) 20%, transparent);stroke-width:1.4;stroke-linecap:round}
 .am-ps-trail-dot{fill:color-mix(in srgb, var(--am-ink) 38%, transparent)}
 .am-ps-spoke{stroke:var(--am-track);stroke-linecap:round}
-.am-ps-core-glow{fill:color-mix(in srgb, var(--am-accent) 9%, transparent);animation:am-ps-breathe 3.6s ease-in-out infinite}
+.am-ps-core-glow{fill:color-mix(in srgb, var(--am-accent) 9%, transparent)}
+.am-root[data-running="true"] .am-ps-core-glow{animation:am-ps-breathe 3.6s ease-in-out infinite}
 .am-ps-core{fill:color-mix(in srgb, var(--am-accent) 7%, var(--dsw-alias-bg-base));stroke:color-mix(in srgb, var(--am-accent) 24%, var(--am-track));stroke-width:1.2}
 .am-ps-core-track{fill:none;stroke:var(--am-hair);stroke-width:2.4}
 .am-ps-core-arc{fill:none;stroke:var(--am-accent);stroke-width:2.4;stroke-linecap:round}
@@ -209,7 +181,6 @@ window.__ModuleLoader__.load({
 .am-ps-name[data-lit="true"]{fill:var(--am-ink)}
 .am-ps-count{font-size:10.5px;font-variant-numeric:tabular-nums;fill:var(--am-cap);paint-order:stroke;stroke:var(--am-ground);stroke-width:4}
 .am-ps-count[data-lit="true"]{fill:color-mix(in srgb, var(--am-accent) 70%, var(--am-ink))}
-@keyframes am-ps-spin{to{transform:rotate(360deg)}}
 @keyframes am-ps-breathe{0%,100%{opacity:.55}50%{opacity:1}}
 .am-now{display:flex;align-items:baseline;gap:7px;padding:2px 14px 6px;font-size:var(--dsw-font-xxs-12);color:var(--am-sub);max-width:620px;margin:0 auto;width:100%;box-sizing:border-box}
 .am-now-dot{width:5px;height:5px;border-radius:50%;background:var(--am-accent);flex:none;transform:translateY(-2px)}
@@ -219,6 +190,7 @@ window.__ModuleLoader__.load({
 .am-crash{display:flex;flex-direction:column;gap:6px;padding:16px 14px;color:var(--am-error);font-size:12px;line-height:1.5}
 .am-crash-title{font-weight:600}
 .am-crash-msg{color:var(--am-sub);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;word-break:break-word}
+.am-crash-hint{color:var(--am-cap)}
 .am-feed{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:6px 12px 14px;border-top:1px solid var(--am-hair);scrollbar-width:thin}
 .am-feed::-webkit-scrollbar{width:8px}
 .am-feed::-webkit-scrollbar-thumb{background:var(--am-track);border-radius:4px}
@@ -240,8 +212,6 @@ window.__ModuleLoader__.load({
 .am-empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;color:var(--am-cap);text-align:center;padding:26px}
 .am-empty-title{color:var(--am-sub);font-size:var(--dsw-font-xxs-12)}
 .am-empty-hint{font-size:var(--dsw-font-xxxs-11);max-width:210px;line-height:1.6}
-.am-route{fill:none;stroke:color-mix(in srgb, var(--am-ink) 16%, transparent);stroke-width:1.3;stroke-linecap:round;stroke-dasharray:3 6;animation:am-trail 1.8s linear infinite}
-.am-route-dot{fill:color-mix(in srgb, var(--am-ink) 34%, transparent)}
 .am-ripple{fill:none;stroke-width:1.4}
 .am-user-ring{fill:none;stroke:var(--am-accent);stroke-width:1.2}
 .am-flow{position:relative;display:flex;flex-direction:column;justify-content:center;overflow-y:auto;padding:22px 18px;flex:1;min-height:0;}
@@ -261,9 +231,6 @@ window.__ModuleLoader__.load({
 .am-flow-step[data-state="failed"] .am-flow-rail{opacity:1}
 .am-flow-step[data-state="active"]{border-color:var(--am-node);background:color-mix(in srgb, var(--am-node) 9%, var(--am-ground));box-shadow:0 0 0 3px color-mix(in srgb, var(--am-node) 10%, transparent)}
 .am-flow-step[data-state="failed"]{border-color:color-mix(in srgb, var(--am-error) 70%, transparent);background:color-mix(in srgb, var(--am-error) 9%, var(--am-ground))}
-.am-flow-index{position:absolute;right:6px;top:5px;font-size:8px;line-height:1;font-variant-numeric:tabular-nums;color:var(--am-cap)}
-.am-flow-step[data-state="active"] .am-flow-index{color:var(--am-accent);opacity:1}
-.am-flow-step[data-state="failed"] .am-flow-index{color:var(--am-error);opacity:1}
 .am-flow-label{font-size:12px;font-weight:500;color:var(--am-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .am-flow-step[data-state="active"] .am-flow-label{color:var(--am-node)}
 .am-flow-step[data-state="failed"] .am-flow-label{color:var(--am-error)}
@@ -272,14 +239,11 @@ window.__ModuleLoader__.load({
 .am-flow-step[data-state="active"] .am-flow-detail{color:color-mix(in srgb, var(--am-node) 70%, var(--am-ink))}
 .am-flow-meta{font-size:10px;color:var(--am-sub);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .am-flow-step[data-state="active"]{z-index:1}
-@keyframes am-trail{to{stroke-dashoffset:-18}}
-@keyframes am-step{0%{transform:translateX(0);opacity:0}25%{opacity:1}100%{transform:translateX(15px);opacity:0}}
 .am-empty-mark{opacity:.45}
 @keyframes am-breathe{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb, var(--am-accent) 40%, transparent)}55%{box-shadow:0 0 0 3px color-mix(in srgb, var(--am-accent) 0%, transparent)}}
 @keyframes am-blink{0%,100%{opacity:1}50%{opacity:.3}}
-@keyframes am-spin{to{transform:rotate(360deg)}}
-@keyframes am-travel{0%{transform:translateX(-40%)}100%{transform:translateX(320%)}}
 @media (prefers-reduced-motion:reduce){.am-root *{animation-duration:.001s !important;animation-iteration-count:1 !important}}
+.am-root[data-motion="false"] *{animation:none !important}
 `
 
     // ---------------------------------------------------------------- helpers
@@ -317,33 +281,32 @@ window.__ModuleLoader__.load({
       return `M ${x1.toFixed(2)} ${y1.toFixed(2)} A ${r} ${r} 0 ${large} ${sweep} ${x2.toFixed(2)} ${y2.toFixed(2)}`
     }
 
-    function loadSkin() {
+    /** @returns whether the system asks for less motion. */
+    function prefersReducedMotion() {
       try {
-        const stored = window.localStorage.getItem(SKIN_KEY)
-        if (stored !== null && SKINS.includes(stored)) return stored
+        return typeof window.matchMedia === 'function'
+          && window.matchMedia('(prefers-reduced-motion: reduce)').matches === true
       } catch {
-        // Private mode or a locked store: fall back to the default skin.
-      }
-      return SKINS[0]
-    }
-
-    function saveSkin(skin) {
-      try {
-        window.localStorage.setItem(SKIN_KEY, skin)
-      } catch {
-        // Nothing to persist into; the choice lasts for this mount.
+        return false
       }
     }
 
     // ------------------------------------------------------------- derivation
 
+    /** @returns the station a row belongs to, or undefined when it lights none. */
+    function stationOfRow(row) {
+      if (row.k === 'call') return typeof row.s === 'string' ? row.s : 'tools'
+      return ROW_STATION[row.k]
+    }
+
     /**
-     * Fold the projection rows into the model every skin renders.
+     * Fold the projection rows into the model both pages render. Nothing here
+     * depends on the clock, so it only recomputes when the projection changes;
+     * `temporal` adds the parts that age.
      * @param state - the `agentMap` projection state.
-     * @param now - wall clock for running durations, glow and return pulses.
-     * @returns the render model.
+     * @returns the render model without its time-dependent parts.
      */
-    function derive(state, now) {
+    function derive(state) {
       const rows = state && Array.isArray(state.rows) ? state.rows : []
       const stats = new Map()
       const statsOf = (key) => {
@@ -356,16 +319,22 @@ window.__ModuleLoader__.load({
       }
       const flash = new Map()
       let latestCall
+      let open = false
+      let lastEventAt = 0
 
       for (const row of rows) {
+        if (row.t0 > lastEventAt) lastEventAt = row.t0
+        if (row.t1 !== undefined && row.t1 > lastEventAt) lastEventAt = row.t1
         if (row.k === 'user') statsOf('you').calls += 1
-        if (row.k !== 'call' || typeof row.s !== 'string') continue
+        const station = stationOfRow(row)
+        if (station === undefined) continue
         latestCall = row
-        const entry = statsOf(row.s)
+        const entry = statsOf(station)
         entry.calls += 1
         entry.lastId = row.id
         if (row.a !== undefined) entry.lastHint = row.a
         if (row.t1 === undefined) {
+          open = true
           entry.running += 1
           if (entry.since === 0 || row.t0 < entry.since) entry.since = row.t0
         } else {
@@ -374,15 +343,16 @@ window.__ModuleLoader__.load({
             entry.lastEnd = row.t1
             entry.lastMs = row.t1 - row.t0
           }
-          flash.set(row.s, row)
+          flash.set(station, row)
         }
       }
 
       // the road the session took: the last few stations, in order, without repeats
       const route = []
       for (const row of rows) {
-        if (row.k !== 'call' || typeof row.s !== 'string') continue
-        if (route[route.length - 1] !== row.s) route.push(row.s)
+        const station = stationOfRow(row)
+        if (station === undefined) continue
+        if (route[route.length - 1] !== station) route.push(station)
       }
       const trail = route.slice(-5)
 
@@ -411,34 +381,29 @@ window.__ModuleLoader__.load({
         }
         return 0
       })()
-      let subRunning = 0
-      for (const row of rows) {
-        if (row.k === 'sub' && row.t1 === undefined) subRunning += 1
-      }
-
       const jobs = typeof state.jobs === 'number' ? state.jobs : 0
       if (jobs > 0) {
         const shell = statsOf('shell')
         shell.running = Math.max(shell.running, 1)
-        if (shell.since === 0) shell.since = state.jobSince > 0 ? state.jobSince : now
+        if (shell.since === 0 && typeof state.jobSince === 'number' && state.jobSince > 0) shell.since = state.jobSince
       }
 
+      const usage = state !== undefined && state.usage !== undefined
+        ? state.usage
+        : { input: 0, output: 0, calls: 0 }
       return {
         rows,
         latestCall,
         trail,
         turnRows,
         lastUserAt: lastUser,
-        subRunning,
         stats,
+        flash,
         jobs,
-        /** @returns the row that just landed on this station, while its glow lasts. */
-        recentOf: (key) => {
-          const row = flash.get(key)
-          return row !== undefined && now - row.t1 < GLOW_MS ? row : undefined
-        },
+        open,
+        lastEventAt,
+        usage,
         running: state !== undefined && state.running === true,
-        turn: state !== undefined ? state.turn : 0,
         errors: state !== undefined ? state.errors : 0,
         model: state !== undefined ? state.model : '',
         context: state !== undefined ? state.contextTokens : 0,
@@ -447,33 +412,24 @@ window.__ModuleLoader__.load({
       }
     }
 
-    // ------------------------------------------------------------------ parts
-
-    /** Skin switch control. Hidden while only one look ships. */
-    function SkinSwitch(props) {
-      const { t, skin, onPick } = props
-      if (SKINS.length < 2) return null
-      const glyph = (name) => {
-        if (name === 'pulse') {
-          return h('svg', { width: 12, height: 12, viewBox: '0 0 12 12', fill: 'none', stroke: 'currentColor', strokeWidth: 1.1, strokeLinecap: 'round' },
-            h('circle', { cx: 6, cy: 6, r: 2 }),
-            h('path', { d: 'M6 .9v1.6M6 9.5v1.6M.9 6h1.6M9.5 6h1.6' }))
-        }
-        return h('svg', { width: 12, height: 12, viewBox: '0 0 12 12', fill: 'none', stroke: 'currentColor', strokeWidth: 1.1 },
-          h('circle', { cx: 6, cy: 6, r: 2 }))
+    /**
+     * Add the parts of the model that age with the clock.
+     * @param base - the model from `derive`.
+     * @param now - wall clock for glow and return pulses.
+     * @returns the render model.
+     */
+    function temporal(base, now) {
+      return {
+        ...base,
+        /** @returns the row that just landed on this station, while its glow lasts. */
+        recentOf: (key) => {
+          const row = base.flash.get(key)
+          return row !== undefined && now - row.t1 < GLOW_MS ? row : undefined
+        },
       }
-      return h('div', { className: 'am-skins', role: 'group', 'aria-label': t('skin.label') },
-        SKINS.map((name) => h('button', {
-          key: name,
-          type: 'button',
-          className: 'am-skin',
-          'data-on': skin === name ? 'true' : undefined,
-          title: t(`skin.${name}`),
-          'aria-label': t(`skin.${name}`),
-          'aria-pressed': skin === name,
-          onClick: () => onPick(name),
-        }, glyph(name))))
     }
+
+    // ------------------------------------------------------------------ parts
 
     /**
      * A comet of dots that flies along a straight line: the leading dot bright,
@@ -519,7 +475,7 @@ window.__ModuleLoader__.load({
      * needs is already in the projection model, so no extra Host state.
      */
     function PulseStage(props) {
-      const { model, t, now } = props
+      const { model, t, now, motion } = props
       const W = 460
       const H = 400
       const cx = 230
@@ -589,8 +545,10 @@ window.__ModuleLoader__.load({
         }
         if (d !== '') {
           parts.push(h('path', { key: 'trail', className: 'am-ps-trail', d }))
-          parts.push(h('circle', { key: 'trail-dot', className: 'am-ps-trail-dot', r: 2.6 },
-            h('animateMotion', { key: 'm', path: d, dur: '6s', repeatCount: 'indefinite' })))
+          if (motion && model.running) {
+            parts.push(h('circle', { key: 'trail-dot', className: 'am-ps-trail-dot', r: 2.6 },
+              h('animateMotion', { key: 'm', path: d, dur: '6s', repeatCount: 'indefinite' })))
+          }
         }
       }
 
@@ -611,7 +569,7 @@ window.__ModuleLoader__.load({
       // pulses in flight
       for (const item of stations) {
         const { geo } = item
-        if (item.running) {
+        if (motion && item.running) {
           parts.push(h(Pulse, {
             key: `pulse-${geo.key}`,
             from: [geo.hubX, geo.hubY],
@@ -619,7 +577,7 @@ window.__ModuleLoader__.load({
             error: item.error,
             tint: tintOf(geo.key),
           }))
-        } else if (item.recent !== undefined && now - item.recent.t1 < PULSE_MS * 2.2) {
+        } else if (motion && item.recent !== undefined && now - item.recent.t1 < PULSE_MS * 2.2) {
           parts.push(h(Pulse, {
             key: `return-${geo.key}`,
             from: [geo.edgeX, geo.edgeY],
@@ -628,7 +586,7 @@ window.__ModuleLoader__.load({
             tint: item.recent.ok === false ? undefined : tintOf(geo.key),
           }))
         }
-        if (item.recent !== undefined && now - item.recent.t1 < 620) {
+        if (motion && item.recent !== undefined && now - item.recent.t1 < 620) {
           parts.push(h('circle', {
             key: `ripple-${geo.key}-${item.recent.id}`,
             className: 'am-ripple',
@@ -652,7 +610,7 @@ window.__ModuleLoader__.load({
           d: arcPath(cx, cy, core + 9, -90, -90 + 359.99 * pct),
         }))
       }
-      if (model.running) {
+      if (motion && model.running) {
         const arcs = Math.max(1, Math.min(3, live + 1))
         for (let i = 0; i < arcs; i += 1) {
           parts.push(h('path', {
@@ -671,7 +629,7 @@ window.__ModuleLoader__.load({
           })))
         }
       }
-      if (model.lastUserAt > 0 && now - model.lastUserAt < 950) {
+      if (motion && model.lastUserAt > 0 && now - model.lastUserAt < 950) {
         parts.push(h('circle', {
           key: `user-ring-${model.lastUserAt}`,
           className: 'am-user-ring', cx, cy, r: core + 9,
@@ -694,23 +652,25 @@ window.__ModuleLoader__.load({
           parts.push(h('circle', {
             key: `beat-${geo.key}`, className: 'am-ps-beat', cx: geo.x, cy: geo.y, r: node,
             style: { stroke: tintOf(geo.key) },
-          }, [
+          }, motion ? [
             h('animate', { key: 'r', attributeName: 'r', values: `${node};${node + 14}`, dur: '1.5s', repeatCount: 'indefinite' }),
             h('animate', { key: 'o', attributeName: 'opacity', values: '0.8;0', dur: '1.5s', repeatCount: 'indefinite' }),
-          ]))
+          ] : null))
         }
         if (item.elapsed > 0) {
+          const minute = (item.elapsed % 60000) / 60000
           parts.push(h('circle', {
             key: `hand-${geo.key}`, className: 'am-ps-hand', cx: geo.x, cy: geo.y, r: node + 4,
-            fill: 'none', pathLength: 1, strokeDasharray: '1 1', strokeDashoffset: 1,
+            fill: 'none', pathLength: 1, strokeDasharray: '1 1',
+            strokeDashoffset: motion ? 1 : (1 - minute).toFixed(3),
             transform: `rotate(-90 ${geo.x} ${geo.y})`,
             style: { stroke: tintOf(geo.key) },
-          }, h('animate', {
+          }, motion ? h('animate', {
             key: 'hand',
             attributeName: 'stroke-dashoffset', values: '1;0',
             begin: `${(-(item.elapsed % 60000) / 1000).toFixed(3)}s`,
             dur: '60s', repeatCount: 'indefinite',
-          })))
+          }) : null))
         }
         parts.push(h('circle', {
           key: `disc-${geo.key}`, className: 'am-ps-node', cx: geo.x, cy: geo.y, r: node,
@@ -757,10 +717,19 @@ window.__ModuleLoader__.load({
         }
       }
 
-      return h('svg', { className: 'am-svg', viewBox: `0 0 ${W} ${H}`, role: 'img' }, parts)
+      return h('svg', { className: 'am-svg', viewBox: `0 0 ${W} ${H}`, 'aria-hidden': 'true', focusable: 'false' }, parts)
     }
 
-    /** Orbit: nine stations on a ring around the context core. */
+    /** @returns the point at `t` along a cubic bezier. */
+    function cubicAt(x0, y0, x1, y1, x2, y2, x3, y3, t) {
+      const u = 1 - t
+      const a = u * u * u
+      const b = 3 * u * u * t
+      const c = 3 * u * t * t
+      const d = t * t * t
+      return { x: a * x0 + b * x1 + c * x2 + d * x3, y: a * y0 + b * y1 + c * y2 + d * y3 }
+    }
+
     /**
      * The turn as a graph, not a list. Each station gets ONE node, however many
      * times the turn comes back to it; revisiting a node draws a return edge
@@ -802,6 +771,8 @@ window.__ModuleLoader__.load({
           })
         } else if (row.k === 'model') add({ key: 'model', name: 'model', state, t0: row.t0, t1: row.t1, ms })
         else if (row.k === 'sub') add({ key: 'agents', name: row.n, hint: row.a, state, t0: row.t0, t1: row.t1, ms })
+        else if (row.k === 'hook') add({ key: 'hooks', name: row.n, hint: row.a, state, t0: row.t0, t1: row.t1, ms })
+        else if (row.k === 'cmd') add({ key: 'skills', name: row.n, hint: row.a, state, t0: row.t0, t1: row.t1, ms })
         else if (row.k === 'compact') add({ key: 'compact', name: 'compact', state, t0: row.t0, t1: row.t1, ms })
       }
       // the prompt belongs at the head, whatever order the log wrote it in
@@ -813,9 +784,9 @@ window.__ModuleLoader__.load({
         const key = row.k === 'user' ? 'you'
           : row.k === 'model' ? 'model'
             : row.k === 'compact' ? 'compact'
-              : row.k === 'call' || row.k === 'sub'
-                ? (typeof row.s === 'string' ? row.s : row.k === 'sub' ? 'agents' : 'tools')
-                : undefined
+              : row.k === 'call'
+                ? (typeof row.s === 'string' ? row.s : 'tools')
+                : ROW_STATION[row.k]
         if (key === undefined || !at.has(key)) continue
         const here = at.get(key)
         if (previous >= 0 && here !== previous) {
@@ -859,12 +830,6 @@ window.__ModuleLoader__.load({
     }
 
     /**
-     * The turn as a flow chart. Every step of the turn is drawn, in order, and
-     * the boxes wrap onto as many rows as they need; a numbered chip on each box
-     * plus the arrows inside a row and the return arrow at a row break make the
-     * reading order unambiguous.
-     */
-    /**
      * One box per thing, not one per step. The model sits in the middle, the
      * stations it talked to are arranged around it in first-use order, and a
      * wire is drawn for every hand-off — going back to a station reuses its box
@@ -873,7 +838,7 @@ window.__ModuleLoader__.load({
      */
     function FlowStrip(props) {
       const { model, t, now } = props
-      const graph = flowSteps(model)
+      const graph = useMemo(() => flowSteps(model), [model.turnRows])
       const nodes = graph.nodes
       const host = useRef(null)
       const [width, setWidth] = useState(0)
@@ -999,6 +964,7 @@ window.__ModuleLoader__.load({
         let a
         let b
         let d
+        let labelAt
         if (stacked) {
           // a vertical bus on each side: the model's calls leave on the right
           // and replies come home on the left. No diagonals, no crossings.
@@ -1011,7 +977,7 @@ window.__ModuleLoader__.load({
           a = from === 'you'
             ? port(from, 'bottom')
             : { x: fromB.x + (fromModel ? fromB.w : 0), y: fromB.y + fromB.h / 2 }
-          b = to === 'you'
+          b = to === 'you' || to === 'model'
             ? port(to, 'top')
             : { x: toB.x + (fromModel ? 0 : toB.w), y: toB.y + toB.h / 2 }
           if (from === 'you' || to === 'you') {
@@ -1019,25 +985,35 @@ window.__ModuleLoader__.load({
           } else {
             d = `M${a.x} ${a.y} L${busX} ${a.y} L${busX} ${b.y} L${b.x} ${b.y}`
           }
+          labelAt = {
+            x: from === 'model' ? Math.min(a.x, b.x) + 20 : Math.max(a.x, b.x) - 20,
+            y: (a.y + b.y) / 2 + (from === 'model' ? -10 : 14),
+          }
         } else if (from === 'you' || to === 'you') {
           a = port(from, from === 'you' ? 'bottom' : dir > 0 ? 'right' : 'left')
-          b = port(to, to === 'you' ? 'top' : dir > 0 ? 'left' : 'right')
+          // the prompt hands off to the model straight down, so its wire crosses nothing
+          b = port(to, to === 'you' || to === 'model' ? 'top' : dir > 0 ? 'left' : 'right')
           d = `M${a.x} ${a.y} L${b.x} ${b.y}`
+          labelAt = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }
         } else {
           a = port(from, dir > 0 ? 'right' : 'left')
           b = port(to, dir > 0 ? 'left' : 'right')
           const bend = Math.max(18, Math.abs(b.x - a.x) * 0.5)
           // fan the two directions apart so a call and its reply are two wires
-          const lift = from === 'model' ? -6 : 6
+          const lift = from === 'model' ? -9 : 9
           const ay = a.y + lift
           const by = b.y + lift
           d = `M${a.x} ${ay} C${a.x + bend * dir} ${ay}, ${b.x - bend * dir} ${by}, ${b.x} ${by}`
+          // the count sits near the station end, where the wires of different
+          // stations are furthest apart, instead of piling up at the hub
+          labelAt = cubicAt(a.x, ay, a.x + bend * dir, ay, b.x - bend * dir, by, b.x, by, 0.72)
+          labelAt.y += from === 'model' ? -4 : 5
         }
         const label = leg.count > 1 ? h('text', {
           key: `c${i}`,
           className: 'am-flow-edge-count',
-          x: stacked ? (from === 'model' ? Math.min(a.x, b.x) + 20 : Math.max(a.x, b.x) - 20) : (a.x + b.x) / 2,
-          y: (a.y + b.y) / 2 + (from === 'model' ? -10 : 14),
+          x: labelAt.x,
+          y: labelAt.y,
           style: { fill: tint },
         }, `×${leg.count}`) : null
         const path = h('path', {
@@ -1104,8 +1080,6 @@ window.__ModuleLoader__.load({
         ]))
     }
 
-    const STAGE = { pulse: PulseStage }
-
     /** One feed row (or the turn divider above a run of rows). */
     function FeedRow(props) {
       const { row, t, now } = props
@@ -1117,10 +1091,10 @@ window.__ModuleLoader__.load({
       const running = !isUser && row.t1 === undefined
       const state = failed ? 'failed' : running ? 'running' : 'done'
       const glyph = isUser ? '▸'
-        : row.k === 'call' ? (running ? '●' : failed ? '✕' : '·')
-          : row.k === 'model' ? '◆'
-            : row.k === 'compact' ? '≈'
-              : row.k === 'job' ? '⚙'
+        : row.k === 'model' ? '◆'
+          : running ? '●'
+            : failed ? '✕'
+              : row.k === 'compact' ? '≈'
                 : row.k === 'cmd' ? '›'
                   : row.k === 'sub' ? '◇'
                     : '·'
@@ -1146,6 +1120,11 @@ window.__ModuleLoader__.load({
       ])
     }
 
+    /** A finished row only re-renders when its own data changes, not on every tick. */
+    const FeedLine = React.memo(FeedRow, (prev, next) => prev.row === next.row
+      && prev.t === next.t
+      && (next.row.t1 !== undefined || prev.now === next.now))
+
     /** @returns the localized primary label of one row. */
     function labelOf(row, t) {
       switch (row.k) {
@@ -1153,7 +1132,7 @@ window.__ModuleLoader__.load({
         case 'turn': return `${t('row.turn')} ${row.n}`
         case 'model': return row.n ? `${t('row.model')} ${row.n}` : t('row.model')
         case 'compact': return t('row.compact')
-        case 'job': return `${t('row.job')} ${row.n ?? ''}`.trim()
+        case 'hook': return `${t('row.hook')} ${row.n ?? ''}`.trim()
         case 'cmd': return `${t('row.cmd')} ${row.n ?? ''}`.trim()
         case 'sub': return row.n ?? t('row.tool')
         default: return row.n ?? t('row.tool')
@@ -1180,9 +1159,11 @@ window.__ModuleLoader__.load({
       render() {
         const { error } = this.state
         if (error === null) return this.props.children
+        const t = typeof this.props.t === 'function' ? this.props.t : (key) => key
         return h('div', { className: 'am-root' }, h('div', { className: 'am-crash' }, [
-          h('div', { key: 't', className: 'am-crash-title' }, 'Agent map failed to render'),
+          h('div', { key: 't', className: 'am-crash-title' }, t('crash.title')),
           h('div', { key: 'm', className: 'am-crash-msg' }, String(error && error.message ? error.message : error)),
+          h('div', { key: 'h', className: 'am-crash-hint' }, t('crash.hint')),
         ]))
       }
     }
@@ -1191,9 +1172,8 @@ window.__ModuleLoader__.load({
       const { t, useTabInfo, useMap, refresh } = props
       const { tab } = useTabInfo()
       const state = useMap(tab.id, identity)
-      const [skin, setSkin] = useState(loadSkin)
       const [page, setPage] = useState('map')
-      const [motion, setMotion] = useState(true)
+      const [motion, setMotion] = useState(() => !prefersReducedMotion())
       const [now, setNow] = useState(() => Date.now())
       const feed = useRef(null)
       const rows = state && Array.isArray(state.rows) ? state.rows : []
@@ -1206,21 +1186,36 @@ window.__ModuleLoader__.load({
         if (typeof refresh === 'function') refresh()
       }, [refresh])
       useEffect(() => {
-        if (!motion) return undefined
-        const timer = setInterval(() => setNow(Date.now()), 500)
+        if (typeof window.matchMedia !== 'function') return undefined
+        const query = window.matchMedia('(prefers-reduced-motion: reduce)')
+        if (typeof query.addEventListener !== 'function') return undefined
+        const onChange = () => setMotion(!query.matches)
+        query.addEventListener('change', onChange)
+        return () => query.removeEventListener('change', onChange)
+      }, [])
+      useEffect(() => {
+        setNow(Date.now())
+      }, [state])
+      const base = useMemo(() => derive(state), [state])
+      const model = useMemo(() => temporal(base, now), [base, now])
+      // the clock only runs while something is in flight or still glowing
+      const live = motion && (model.running || model.open || model.jobs > 0
+        || now - model.lastEventAt < GLOW_MS + TICK_MS * 2)
+      useEffect(() => {
+        if (!live) return undefined
+        const timer = setInterval(() => setNow(Date.now()), TICK_MS)
         return () => clearInterval(timer)
-      }, [motion])
+      }, [live])
       useEffect(() => {
         const element = feed.current
         if (element === null) return
         const nearBottom = element.scrollHeight - element.scrollTop - element.clientHeight < 72
         if (nearBottom || rowCount <= 1) element.scrollTop = element.scrollHeight
       }, [rowCount])
-      useEffect(() => { saveSkin(skin) }, [skin])
 
-      const model = useMemo(() => derive(state, now), [state, now])
-      const Stage = STAGE[skin]
       const running = model.running
+      const usage = model.usage
+      const tokens = usage.input + usage.output
 
       const head = h('div', { key: 'head', className: 'am-head' }, [
         h('span', { key: 'status', className: 'am-status' }, [
@@ -1228,6 +1223,11 @@ window.__ModuleLoader__.load({
           running ? t('live') : t('idle'),
         ]),
         model.model !== '' ? h('span', { key: 'model', className: 'am-model', title: model.model }, model.model) : null,
+        tokens > 0 ? h('span', {
+          key: 'tokens',
+          className: 'am-badge',
+          title: `${t('tokens')}: ${fmtK(usage.input)} in · ${fmtK(usage.output)} out · ${usage.calls}`,
+        }, fmtK(tokens)) : null,
         model.jobs > 0 ? h('span', { key: 'jobs', className: 'am-badge', 'data-tone': 'warn' }, `⚙ ${model.jobs}`) : null,
         model.errors > 0 ? h('span', { key: 'errors', className: 'am-badge', 'data-tone': 'error' }, `✕ ${model.errors}`) : null,
         h('span', { key: 'tools', className: 'am-tools' }, [
@@ -1250,25 +1250,30 @@ window.__ModuleLoader__.load({
                   h('rect', { x: 0.8, y: 7.4, width: 3.2, height: 2.4, rx: 0.7 }),
                   h('rect', { x: 7.6, y: 4.8, width: 3.2, height: 2.4, rx: 0.7 }),
                   h('path', { d: 'M4 3.4h1.6a2 2 0 0 1 2 2v1.2M4 8.6h1.6a2 2 0 0 0 2-2V6' }))))),
-          h(SkinSwitch, { key: 'skins', t, skin, onPick: setSkin }),
           h('button', {
             key: 'motion',
             type: 'button',
             className: 'am-toggle',
             title: motion ? t('pause') : t('resume'),
             'aria-label': motion ? t('pause') : t('resume'),
+            'aria-pressed': !motion,
             onClick: () => setMotion((value) => !value),
-          }, motion ? '⏸' : '▶'),
+          }, motion
+            ? h('svg', { width: 12, height: 12, viewBox: '0 0 12 12', fill: 'currentColor', 'aria-hidden': 'true' },
+                h('rect', { x: 2.6, y: 2, width: 2.4, height: 8, rx: 0.6 }),
+                h('rect', { x: 7, y: 2, width: 2.4, height: 8, rx: 0.6 }))
+            : h('svg', { width: 12, height: 12, viewBox: '0 0 12 12', fill: 'currentColor', 'aria-hidden': 'true' },
+                h('path', { d: 'M3.4 1.9v8.2L10 6z' }))),
         ]),
       ])
 
-      const stage = h('div', { key: 'stage', className: 'am-stage', 'data-skin': skin },
-        h(Stage, { model, t, now }))
+      const stage = h('div', { key: 'stage', className: 'am-stage' },
+        h(PulseStage, { model, t, now, motion }))
 
       const latest = model.latestCall
-      const nowLine = latest === undefined ? null : h('div', { key: 'now', className: 'am-now' }, [
+      const nowLine = latest === undefined ? null : h('div', { key: 'now', className: 'am-now', 'aria-live': 'polite' }, [
         h('span', { key: 'd', className: 'am-now-dot' }),
-        h('span', { key: 's', className: 'am-now-station' }, latest.s !== undefined ? t(`stations.${latest.s}`) : t('row.tool')),
+        h('span', { key: 's', className: 'am-now-station' }, t(`stations.${stationOfRow(latest) ?? 'tools'}`)),
         h('span', { key: 'x', className: 'am-now-text' }, latest.a !== undefined ? String(latest.a) : String(latest.n ?? '')),
         h('span', { key: 't', className: 'am-now-time' },
           latest.t1 !== undefined ? fmtMs(latest.t1 - latest.t0) : (now - latest.t0 > 0 ? fmtMs(now - latest.t0) : '')),
@@ -1287,10 +1292,15 @@ window.__ModuleLoader__.load({
           h('div', { key: 'hint', className: 'am-empty-hint' }, t('empty.hint')),
         ]))
         : h('div', { key: 'feed', className: 'am-feed', ref: feed },
-          visible.map((row) => h(FeedRow, { key: row.id, row, t, now })))
+          visible.map((row) => h(FeedLine, { key: row.id, row, t, now })))
 
       const flow = h(FlowStrip, { key: 'flow', model, t, now })
-      return h('div', { className: 'am-root', 'data-page': page },
+      return h('div', {
+        className: 'am-root',
+        'data-page': page,
+        'data-running': running ? 'true' : undefined,
+        'data-motion': motion ? undefined : 'false',
+      },
         page === 'flow'
           ? [head, flow, nowLine]
           : [head, stage, nowLine, body])
@@ -1336,9 +1346,14 @@ window.__ModuleLoader__.load({
       const cached = perContext.get(sessionId)
       if (cached !== undefined) return cached
       const read = () => {
-        const binding = ctx.sessions.binding(sessionId)
-        if (binding === undefined) return undefined
-        return binding.session.projections.faceOf(MAP_KEY)
+        try {
+          const binding = ctx.sessions.binding(sessionId)
+          if (binding === undefined) return undefined
+          return binding.session.projections.faceOf(MAP_KEY)
+        } catch {
+          // the session may already be gone; the panel then shows nothing
+          return undefined
+        }
       }
       const hub = {
         getSnapshot: () => {
@@ -1349,14 +1364,25 @@ window.__ModuleLoader__.load({
           let face = read()
           let stop = face === undefined ? () => {} : face.subscribe(listener)
           let disposed = false
-          const timer = setTimeout(() => {
+          let timer
+          let waited = 0
+          // the binding can appear after the panel mounts: keep looking, with a
+          // growing gap, until the listener is on the real face
+          const look = () => {
             if (disposed) return
             const next = read()
-            if (next === undefined || next === face) return
-            stop()
-            face = next
-            stop = next.subscribe(listener)
-          }, 1200)
+            if (next === undefined) {
+              waited += 1
+              if (waited < 24) timer = setTimeout(look, Math.min(3000, 250 * waited))
+              return
+            }
+            if (next !== face) {
+              stop()
+              face = next
+              stop = next.subscribe(listener)
+            }
+          }
+          timer = setTimeout(look, 250)
           return () => {
             disposed = true
             clearTimeout(timer)
@@ -1373,13 +1399,26 @@ window.__ModuleLoader__.load({
       apply(ctx) {
         ctx.effect(() => ctx.locale.register(NS, COPY), 'dsh-agent-map.copy')
         let bound = null
+        let boundFor
+        /** @returns whatever the locale service exposes as the active language. */
+        const activeLocale = () => {
+          try {
+            const value = ctx.locale.current ?? ctx.locale.locale ?? ctx.locale.language ?? ctx.locale.lang
+            return typeof value === 'function' ? value() : value
+          } catch {
+            return undefined
+          }
+        }
         const t = (key, params) => {
-          if (bound === null) {
+          // rebind when the language changes, so a live switch needs no reload
+          const current = activeLocale()
+          if (bound === null || (current !== undefined && current !== boundFor)) {
             try {
               bound = ctx.locale.bind(NS)
             } catch {
               bound = (name) => name
             }
+            boundFor = current
           }
           return bound(key, params)
         }
@@ -1412,7 +1451,7 @@ window.__ModuleLoader__.load({
               }
             },
           }),
-        }, (props) => h(PanelBoundary, null, h(MapBody, props)))), 'dsh-agent-map.body')
+        }, (props) => h(PanelBoundary, { t: props.t }, h(MapBody, props)))), 'dsh-agent-map.body')
         ctx.effect(() => ctx.slots.inject('sidebar.right.pane.tab.title', () => ctx.slots.register({
           name: 'sidebar.right.pane.tab.title',
           key: ID,
